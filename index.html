@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🧮 Matho — Fun math learning for kids · Multilingual</title>
+<meta name="description" content="Matho is an educational Flutter app that teaches math to primary school kids (6-11) in 4 languages. Games, AR, AI tutor, multiplayer, and adaptive intelligence." />
+<meta property="og:title" content="🧮 Matho — Math learning for kids" />
+<meta property="og:description" content="4 languages · 30 screens · AI tutor · AR treasure hunt · Real-time coop · Pedagogical diagnostic engine" />
+<meta property="og:image" content="docs/screenshots/home.png" />
+<link rel="icon" href="assets/images/logo.png" />
+
+<style>
+/* ════════════════════════════════════════════════════════════
+   RESET & BASE
+   ════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue:        #3B82F6;
+  --blue-dark:   #1D4ED8;
+  --purple:      #7C3AED;
+  --purple-dark: #5B21B6;
+  --green:       #22C55E;
+  --orange:      #F97316;
+  --yellow:      #EAB308;
+  --pink:        #EC4899;
+  --red:         #EF4444;
+  --text:        #1E293B;
+  --gray:        #6B7280;
+  --bg:          #F8FAFC;
+  --card:        #FFFFFF;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+[dir="rtl"] body {
+  font-family: "Segoe UI", "Tahoma", "Cairo", -apple-system, sans-serif;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+
+/* ════════════════════════════════════════════════════════════
+   LANGUAGE BAR (top, sticky)
+   ════════════════════════════════════════════════════════════ */
+.lang-bar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  padding: 10px 20px;
+  display: flex; justify-content: center; gap: 6px;
+  flex-wrap: wrap;
+}
+.lang-btn {
+  background: none; border: 1.5px solid transparent;
+  padding: 6px 14px; border-radius: 20px;
+  cursor: pointer; font: inherit; font-size: 13px;
+  color: var(--gray); font-weight: 600;
+  transition: all 0.2s;
+}
+.lang-btn:hover { background: rgba(0,0,0,0.04); }
+.lang-btn.active {
+  background: var(--blue-dark); color: white;
+  border-color: var(--blue-dark);
+}
+
+/* ════════════════════════════════════════════════════════════
+   HERO
+   ════════════════════════════════════════════════════════════ */
+.hero {
+  background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 45%, #7C3AED 100%);
+  color: white;
+  padding: 70px 24px 90px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,0.1) 0, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(255,255,255,0.08) 0, transparent 50%);
+  pointer-events: none;
+}
+.hero-content { position: relative; max-width: 800px; margin: 0 auto; }
+.logo-emoji { font-size: 86px; display: block; line-height: 1; margin-bottom: 10px; }
+.brand {
+  font-size: clamp(40px, 8vw, 64px); font-weight: 900;
+  letter-spacing: 1.5px; margin-bottom: 16px;
+  text-shadow: 0 4px 24px rgba(0,0,0,0.2);
+}
+.tagline {
+  font-size: clamp(16px, 2.2vw, 22px);
+  opacity: 0.95; max-width: 600px; margin: 0 auto 24px;
+  line-height: 1.5;
+}
+.hero-badges {
+  display: flex; justify-content: center; flex-wrap: wrap;
+  gap: 8px; margin: 24px 0;
+}
+.badge {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 13px; font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+.cta-row {
+  display: flex; justify-content: center; gap: 12px;
+  flex-wrap: wrap; margin-top: 30px;
+}
+.cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: white; color: var(--blue-dark);
+  padding: 14px 30px; border-radius: 30px;
+  font-weight: 800; font-size: 15px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  transition: transform 0.2s;
+}
+.cta:hover { transform: translateY(-3px); }
+.cta-secondary {
+  background: transparent; color: white;
+  border: 2px solid rgba(255,255,255,0.6);
+  box-shadow: none;
+}
+
+/* ════════════════════════════════════════════════════════════
+   SECTIONS
+   ════════════════════════════════════════════════════════════ */
+.section { padding: 70px 24px; }
+.container { max-width: 1100px; margin: 0 auto; }
+.section-title {
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 900; color: var(--blue-dark);
+  text-align: center; margin-bottom: 8px;
+}
+.section-subtitle {
+  font-size: 16px; color: var(--gray);
+  text-align: center; max-width: 600px; margin: 0 auto 40px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   FEATURE GRID
+   ════════════════════════════════════════════════════════════ */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.feature-card {
+  background: var(--card);
+  border-radius: 20px; padding: 24px;
+  border: 1px solid rgba(0,0,0,0.05);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+}
+.feature-icon {
+  font-size: 40px; line-height: 1; margin-bottom: 12px;
+}
+.feature-title {
+  font-size: 17px; font-weight: 800;
+  color: var(--blue-dark); margin-bottom: 6px;
+}
+.feature-desc { font-size: 14px; color: var(--gray); }
+
+/* Themed cards (colored borders) */
+.feature-card.purple { border-top: 4px solid var(--purple); }
+.feature-card.blue   { border-top: 4px solid var(--blue); }
+.feature-card.green  { border-top: 4px solid var(--green); }
+.feature-card.orange { border-top: 4px solid var(--orange); }
+.feature-card.pink   { border-top: 4px solid var(--pink); }
+.feature-card.yellow { border-top: 4px solid var(--yellow); }
+
+/* ════════════════════════════════════════════════════════════
+   SCREENSHOTS GALLERY
+   ════════════════════════════════════════════════════════════ */
+.screenshots {
+  background: linear-gradient(180deg, #F1F5F9 0%, #FFFFFF 100%);
+}
+.shots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+}
+.shot {
+  background: white; border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  transition: transform 0.25s;
+}
+.shot:hover { transform: scale(1.04); }
+.shot img { width: 100%; aspect-ratio: 9/19.5; object-fit: cover; }
+.shot-label {
+  padding: 10px 12px; text-align: center;
+  font-weight: 700; font-size: 13px; color: var(--blue-dark);
+}
+
+/* ════════════════════════════════════════════════════════════
+   LANGUAGES SHOWCASE
+   ════════════════════════════════════════════════════════════ */
+.lang-showcase {
+  background: linear-gradient(135deg, #EDE9FE 0%, #DBEAFE 100%);
+}
+.lang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+.lang-card {
+  background: white; border-radius: 16px;
+  overflow: hidden; text-align: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+}
+.lang-card img { width: 100%; aspect-ratio: 9/19.5; object-fit: cover; }
+.lang-card-label {
+  padding: 12px; font-weight: 800; font-size: 15px;
+  color: var(--blue-dark);
+}
+.lang-card-label small { display: block; font-size: 11px; color: var(--gray); margin-top: 2px; }
+
+/* ════════════════════════════════════════════════════════════
+   STATS / METRICS
+   ════════════════════════════════════════════════════════════ */
+.stats {
+  background: linear-gradient(135deg, var(--blue-dark) 0%, var(--purple) 100%);
+  color: white;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 24px; text-align: center;
+}
+.stat-num {
+  font-size: 44px; font-weight: 900;
+  line-height: 1; margin-bottom: 6px;
+}
+.stat-label { font-size: 13px; opacity: 0.85; }
+
+/* ════════════════════════════════════════════════════════════
+   FOOTER
+   ════════════════════════════════════════════════════════════ */
+.footer {
+  background: #0F172A; color: white;
+  padding: 50px 24px 30px; text-align: center;
+}
+.footer-brand {
+  font-size: 22px; font-weight: 900; margin-bottom: 8px;
+}
+.footer-tagline { opacity: 0.7; font-size: 14px; margin-bottom: 24px; }
+.footer-links {
+  display: flex; justify-content: center; gap: 20px;
+  flex-wrap: wrap; margin-bottom: 24px;
+}
+.footer-links a {
+  color: white; opacity: 0.85; font-size: 14px;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px; transition: border-color 0.2s;
+}
+.footer-links a:hover { border-color: white; opacity: 1; }
+.footer-copy {
+  font-size: 12px; opacity: 0.5;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 20px; margin-top: 20px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   LANGUAGE SECTIONS
+   ════════════════════════════════════════════════════════════ */
+.lang-section { display: none; }
+.lang-section.active { display: block; }
+
+/* RTL support for Arabic */
+[dir="rtl"] .feature-grid,
+[dir="rtl"] .shots-grid,
+[dir="rtl"] .lang-grid,
+[dir="rtl"] .stats-grid { direction: rtl; }
+[dir="rtl"] .feature-card { text-align: right; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .section { padding: 50px 20px; }
+  .hero { padding: 50px 20px 70px; }
+  .stat-num { font-size: 34px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     LANGUAGE BAR
+     ════════════════════════════════════════════════════════════ -->
+<div class="lang-bar">
+  <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+  <button class="lang-btn active" data-lang="fr">🇫🇷 Français</button>
+  <button class="lang-btn" data-lang="ar">🇲🇦 العربية</button>
+  <button class="lang-btn" data-lang="es">🇪🇸 Español</button>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     🇫🇷 FRENCH SECTION (default)
+     ════════════════════════════════════════════════════════════ -->
+<section class="lang-section active" data-lang="fr">
+
+  <div class="hero">
+    <div class="hero-content">
+      <span class="logo-emoji">🧮</span>
+      <h1 class="brand">Matho</h1>
+      <p class="tagline">L'apprentissage des maths qui rend les enfants accros — du CP au CM2, en 4 langues.</p>
+      <div class="hero-badges">
+        <span class="badge">📱 Android</span>
+        <span class="badge">🌍 4 langues</span>
+        <span class="badge">🎓 6 – 11 ans</span>
+        <span class="badge">🆓 Gratuit + Premium</span>
+      </div>
+      <div class="cta-row">
+        <a href="#features" class="cta">🚀 Découvrir les fonctionnalités</a>
+        <a href="#contact" class="cta cta-secondary">📧 Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" id="about">
+    <div class="container">
+      <h2 class="section-title">🎯 Qu'est-ce que Matho ?</h2>
+      <p class="section-subtitle">Une application éducative Flutter qui enseigne les mathématiques aux enfants du primaire à travers des jeux, la réalité augmentée, un tuteur IA et un moteur d'intelligence adaptative. Conçue par un enseignant, pour les enfants d'aujourd'hui.</p>
+    </div>
+  </section>
+
+  <section class="section" id="features" style="background: white;">
+    <div class="container">
+      <h2 class="section-title">✨ Toutes les fonctionnalités</h2>
+      <p class="section-subtitle">15+ modes d'apprentissage uniques, conçus pour ne jamais ennuyer un enfant.</p>
+
+      <h3 style="margin: 30px 0 16px; color: var(--purple); font-size: 18px;">🎓 Apprentissage</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue">
+          <div class="feature-icon">🔢</div>
+          <div class="feature-title">8 modules math</div>
+          <div class="feature-desc">+ − × ÷, fractions, géométrie, mesures, nombres</div>
+        </div>
+        <div class="feature-card green">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-title">Calcul mental</div>
+          <div class="feature-desc">Défis chronométrés avec leaderboard</div>
+        </div>
+        <div class="feature-card orange">
+          <div class="feature-icon">✖️</div>
+          <div class="feature-title">Tables interactives</div>
+          <div class="feature-desc">Tables de 2 à 10 avec aides visuelles</div>
+        </div>
+        <div class="feature-card purple">
+          <div class="feature-icon">📐</div>
+          <div class="feature-title">16 règles de calcul</div>
+          <div class="feature-desc">Astuces et exemples, ×4 langues</div>
+        </div>
+        <div class="feature-card pink">
+          <div class="feature-icon">📖</div>
+          <div class="feature-title">48 problèmes écrits</div>
+          <div class="feature-desc">Énoncés adaptés au niveau (×4 langues)</div>
+        </div>
+        <div class="feature-card yellow">
+          <div class="feature-icon">✍️</div>
+          <div class="feature-title">Écriture manuscrite</div>
+          <div class="feature-desc">Trace les chiffres au doigt</div>
+        </div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">🎮 Jeux et multijoueur</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue">
+          <div class="feature-icon">⚔️</div>
+          <div class="feature-title">Math Duel</div>
+          <div class="feature-desc">2 joueurs en écran divisé sur le même appareil</div>
+        </div>
+        <div class="feature-card green">
+          <div class="feature-icon">🤝</div>
+          <div class="feature-title">Matho Coop</div>
+          <div class="feature-desc">5 joueurs en ligne, objectif partagé en temps réel</div>
+        </div>
+        <div class="feature-card purple">
+          <div class="feature-icon">🥽</div>
+          <div class="feature-title">Chasse au trésor AR</div>
+          <div class="feature-desc">Coffres animés en réalité augmentée</div>
+        </div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">🤖 Intelligence artificielle</h3>
+      <div class="feature-grid">
+        <div class="feature-card pink">
+          <div class="feature-icon">📸</div>
+          <div class="feature-title">Snap & Learn</div>
+          <div class="feature-desc">Photographie un exercice, Gemini explique en 3 étapes (sans donner la réponse)</div>
+        </div>
+        <div class="feature-card orange">
+          <div class="feature-icon">🧠</div>
+          <div class="feature-title">Diagnostic pédagogique</div>
+          <div class="feature-desc">Détecte 5 lacunes typiques et lance une Mission Sauvetage</div>
+        </div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">👨‍👧 Espace Parents</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue">
+          <div class="feature-icon">📊</div>
+          <div class="feature-title">Insights hebdomadaires</div>
+          <div class="feature-desc">Résumé auto-généré de la progression</div>
+        </div>
+        <div class="feature-card green">
+          <div class="feature-icon">🤝</div>
+          <div class="feature-title">Contrats Math</div>
+          <div class="feature-desc">Objectifs 7 jours avec récompense + notification</div>
+        </div>
+        <div class="feature-card yellow">
+          <div class="feature-icon">📇</div>
+          <div class="feature-title">Flashcards PDF</div>
+          <div class="feature-desc">10 cartes recto-verso à imprimer avec QR</div>
+        </div>
+        <div class="feature-card purple">
+          <div class="feature-icon">🎲</div>
+          <div class="feature-title">Plateau Snakes & Maths</div>
+          <div class="feature-desc">Jeu de plateau A4 imprimable</div>
+        </div>
+        <div class="feature-card orange">
+          <div class="feature-icon">🏆</div>
+          <div class="feature-title">Certificats</div>
+          <div class="feature-desc">PDF de réussite stylés</div>
+        </div>
+        <div class="feature-card pink">
+          <div class="feature-icon">📄</div>
+          <div class="feature-title">Rapports détaillés</div>
+          <div class="feature-desc">PDF de progression hebdomadaire</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section screenshots" id="screenshots">
+    <div class="container">
+      <h2 class="section-title">📱 Aperçu en images</h2>
+      <p class="section-subtitle">Une interface pensée pour les enfants : colorée, lisible, ludique.</p>
+      <div class="shots-grid">
+        <div class="shot"><img src="docs/screenshots/home.png" alt="Accueil"/><div class="shot-label">🏠 Accueil</div></div>
+        <div class="shot"><img src="docs/screenshots/exercise.png" alt="Exercice"/><div class="shot-label">✏️ Exercices</div></div>
+        <div class="shot"><img src="docs/screenshots/duel.png" alt="Duel"/><div class="shot-label">⚔️ Duel</div></div>
+        <div class="shot"><img src="docs/screenshots/ar_hunt.png" alt="AR"/><div class="shot-label">🥽 Chasse AR</div></div>
+        <div class="shot"><img src="docs/screenshots/coop.png" alt="Coop"/><div class="shot-label">🤝 Coop</div></div>
+        <div class="shot"><img src="docs/screenshots/snap.png" alt="Snap"/><div class="shot-label">📸 Snap & Learn</div></div>
+        <div class="shot"><img src="docs/screenshots/parent.png" alt="Parents"/><div class="shot-label">👨‍👧 Parents</div></div>
+        <div class="shot"><img src="docs/screenshots/rescue.png" alt="Rescue"/><div class="shot-label">🧠 Mission</div></div>
+        <div class="shot"><img src="docs/screenshots/badges.png" alt="Badges"/><div class="shot-label">🏅 Badges</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section lang-showcase">
+    <div class="container">
+      <h2 class="section-title">🌍 4 langues, un vrai RTL</h2>
+      <p class="section-subtitle">Chaque écran, chaque PDF, chaque réponse IA est traduit. L'arabe utilise une direction RTL authentique sur les 30 écrans.</p>
+      <div class="lang-grid">
+        <div class="lang-card"><img src="docs/screenshots/lang_fr.png" alt="Français"/><div class="lang-card-label">🇫🇷 Français</div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_en.png" alt="English"/><div class="lang-card-label">🇬🇧 English</div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_ar.png" alt="العربية"/><div class="lang-card-label">🇲🇦 العربية<small>RTL complet</small></div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_es.png" alt="Español"/><div class="lang-card-label">🇪🇸 Español</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stats">
+    <div class="container">
+      <h2 class="section-title" style="color: white;">📊 Quelques chiffres</h2>
+      <p class="section-subtitle" style="color: rgba(255,255,255,0.8);">Un projet ambitieux et abouti.</p>
+      <div class="stats-grid">
+        <div><div class="stat-num">30</div><div class="stat-label">Écrans</div></div>
+        <div><div class="stat-num">20</div><div class="stat-label">Services</div></div>
+        <div><div class="stat-num">4</div><div class="stat-label">Langues</div></div>
+        <div><div class="stat-num">14</div><div class="stat-label">Badges</div></div>
+        <div><div class="stat-num">28</div><div class="stat-label">Avatars</div></div>
+        <div><div class="stat-num">16</div><div class="stat-label">Règles</div></div>
+        <div><div class="stat-num">48</div><div class="stat-label">Problèmes</div></div>
+        <div><div class="stat-num">∞</div><div class="stat-label">Exercices</div></div>
+      </div>
+    </div>
+  </section>
+
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     🇬🇧 ENGLISH SECTION
+     ════════════════════════════════════════════════════════════ -->
+<section class="lang-section" data-lang="en">
+
+  <div class="hero">
+    <div class="hero-content">
+      <span class="logo-emoji">🧮</span>
+      <h1 class="brand">Matho</h1>
+      <p class="tagline">Math learning that makes kids addicted — from grade 1 to grade 5, in 4 languages.</p>
+      <div class="hero-badges">
+        <span class="badge">📱 Android</span>
+        <span class="badge">🌍 4 languages</span>
+        <span class="badge">🎓 Ages 6–11</span>
+        <span class="badge">🆓 Free + Premium</span>
+      </div>
+      <div class="cta-row">
+        <a href="#features-en" class="cta">🚀 Discover features</a>
+        <a href="#contact" class="cta cta-secondary">📧 Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">🎯 What is Matho?</h2>
+      <p class="section-subtitle">An educational Flutter app that teaches math to primary school children through games, augmented reality, an AI tutor, and an adaptive intelligence engine. Built by a teacher, for today's children.</p>
+    </div>
+  </section>
+
+  <section class="section" id="features-en" style="background: white;">
+    <div class="container">
+      <h2 class="section-title">✨ All features</h2>
+      <p class="section-subtitle">15+ unique learning modes, designed to never bore a child.</p>
+
+      <h3 style="margin: 30px 0 16px; color: var(--purple); font-size: 18px;">🎓 Learning</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">🔢</div><div class="feature-title">8 math modules</div><div class="feature-desc">+ − × ÷, fractions, geometry, measures, numbers</div></div>
+        <div class="feature-card green"><div class="feature-icon">⚡</div><div class="feature-title">Mental math</div><div class="feature-desc">Timed challenges with leaderboard</div></div>
+        <div class="feature-card orange"><div class="feature-icon">✖️</div><div class="feature-title">Times tables</div><div class="feature-desc">Tables 2 to 10 with visual aids</div></div>
+        <div class="feature-card purple"><div class="feature-icon">📐</div><div class="feature-title">16 calculation rules</div><div class="feature-desc">Tips and examples, ×4 languages</div></div>
+        <div class="feature-card pink"><div class="feature-icon">📖</div><div class="feature-title">48 word problems</div><div class="feature-desc">Story problems adapted per grade</div></div>
+        <div class="feature-card yellow"><div class="feature-icon">✍️</div><div class="feature-title">Handwriting input</div><div class="feature-desc">Draw digits with your finger</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">🎮 Games & Multiplayer</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">⚔️</div><div class="feature-title">Math Duel</div><div class="feature-desc">2 players, split-screen on same device</div></div>
+        <div class="feature-card green"><div class="feature-icon">🤝</div><div class="feature-title">Matho Coop</div><div class="feature-desc">5 players online, real-time shared goal</div></div>
+        <div class="feature-card purple"><div class="feature-icon">🥽</div><div class="feature-title">AR Treasure Hunt</div><div class="feature-desc">Animated chests in augmented reality</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">🤖 Artificial Intelligence</h3>
+      <div class="feature-grid">
+        <div class="feature-card pink"><div class="feature-icon">📸</div><div class="feature-title">Snap & Learn</div><div class="feature-desc">Photo a problem, Gemini explains in 3 steps (never gives the answer)</div></div>
+        <div class="feature-card orange"><div class="feature-icon">🧠</div><div class="feature-title">Pedagogical Diagnostic</div><div class="feature-desc">Detects 5 typical misconceptions, triggers Rescue Mission</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">👨‍👧 Parent Hub</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">📊</div><div class="feature-title">Weekly Insights</div><div class="feature-desc">Auto-generated progress summary</div></div>
+        <div class="feature-card green"><div class="feature-icon">🤝</div><div class="feature-title">Math Contracts</div><div class="feature-desc">7-day goals with reward + system notification</div></div>
+        <div class="feature-card yellow"><div class="feature-icon">📇</div><div class="feature-title">Printable Flashcards</div><div class="feature-desc">10 double-sided cards with QR codes</div></div>
+        <div class="feature-card purple"><div class="feature-icon">🎲</div><div class="feature-title">Snakes & Maths board</div><div class="feature-desc">A4 printable board game</div></div>
+        <div class="feature-card orange"><div class="feature-icon">🏆</div><div class="feature-title">Certificates</div><div class="feature-desc">Styled achievement PDFs</div></div>
+        <div class="feature-card pink"><div class="feature-icon">📄</div><div class="feature-title">Detailed reports</div><div class="feature-desc">Weekly progress PDF</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section screenshots">
+    <div class="container">
+      <h2 class="section-title">📱 Visual preview</h2>
+      <p class="section-subtitle">An interface designed for kids: colorful, readable, fun.</p>
+      <div class="shots-grid">
+        <div class="shot"><img src="docs/screenshots/home.png" alt="Home"/><div class="shot-label">🏠 Home</div></div>
+        <div class="shot"><img src="docs/screenshots/exercise.png" alt="Exercise"/><div class="shot-label">✏️ Exercise</div></div>
+        <div class="shot"><img src="docs/screenshots/duel.png" alt="Duel"/><div class="shot-label">⚔️ Duel</div></div>
+        <div class="shot"><img src="docs/screenshots/ar_hunt.png" alt="AR"/><div class="shot-label">🥽 AR Hunt</div></div>
+        <div class="shot"><img src="docs/screenshots/coop.png" alt="Coop"/><div class="shot-label">🤝 Coop</div></div>
+        <div class="shot"><img src="docs/screenshots/snap.png" alt="Snap"/><div class="shot-label">📸 Snap & Learn</div></div>
+        <div class="shot"><img src="docs/screenshots/parent.png" alt="Parents"/><div class="shot-label">👨‍👧 Parents</div></div>
+        <div class="shot"><img src="docs/screenshots/rescue.png" alt="Rescue"/><div class="shot-label">🧠 Mission</div></div>
+        <div class="shot"><img src="docs/screenshots/badges.png" alt="Badges"/><div class="shot-label">🏅 Badges</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section lang-showcase">
+    <div class="container">
+      <h2 class="section-title">🌍 4 languages, true RTL</h2>
+      <p class="section-subtitle">Every screen, PDF, and AI response is translated. Arabic uses authentic RTL across all 30 screens.</p>
+      <div class="lang-grid">
+        <div class="lang-card"><img src="docs/screenshots/lang_fr.png" alt="Français"/><div class="lang-card-label">🇫🇷 Français</div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_en.png" alt="English"/><div class="lang-card-label">🇬🇧 English</div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_ar.png" alt="العربية"/><div class="lang-card-label">🇲🇦 العربية<small>full RTL</small></div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_es.png" alt="Español"/><div class="lang-card-label">🇪🇸 Español</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stats">
+    <div class="container">
+      <h2 class="section-title" style="color: white;">📊 Some numbers</h2>
+      <p class="section-subtitle" style="color: rgba(255,255,255,0.8);">An ambitious, polished project.</p>
+      <div class="stats-grid">
+        <div><div class="stat-num">30</div><div class="stat-label">Screens</div></div>
+        <div><div class="stat-num">20</div><div class="stat-label">Services</div></div>
+        <div><div class="stat-num">4</div><div class="stat-label">Languages</div></div>
+        <div><div class="stat-num">14</div><div class="stat-label">Badges</div></div>
+        <div><div class="stat-num">28</div><div class="stat-label">Avatars</div></div>
+        <div><div class="stat-num">16</div><div class="stat-label">Rules</div></div>
+        <div><div class="stat-num">48</div><div class="stat-label">Problems</div></div>
+        <div><div class="stat-num">∞</div><div class="stat-label">Exercises</div></div>
+      </div>
+    </div>
+  </section>
+
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     🇲🇦 ARABIC SECTION (RTL)
+     ════════════════════════════════════════════════════════════ -->
+<section class="lang-section" data-lang="ar" dir="rtl" lang="ar">
+
+  <div class="hero">
+    <div class="hero-content">
+      <span class="logo-emoji">🧮</span>
+      <h1 class="brand">ماثو</h1>
+      <p class="tagline">تعلّم الرياضيّات الذي يُحبّه الأطفال — من CP إلى CM2، بأربع لغات.</p>
+      <div class="hero-badges">
+        <span class="badge">📱 أندرويد</span>
+        <span class="badge">🌍 ٤ لغات</span>
+        <span class="badge">🎓 ٦ – ١١ سنة</span>
+        <span class="badge">🆓 مجّاني + Premium</span>
+      </div>
+      <div class="cta-row">
+        <a href="#features-ar" class="cta">🚀 اكتشف المزايا</a>
+        <a href="#contact" class="cta cta-secondary">📧 تواصل</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">🎯 ما هو ماثو ؟</h2>
+      <p class="section-subtitle">تطبيق تعليميّ مبنيّ بـ Flutter يُعلّم الرياضيّات لأطفال المرحلة الابتدائيّة من خلال الألعاب والواقع المعزّز ومدرّس ذكاء اصطناعيّ ومحرّك ذكاء تكيّفيّ. من تصميم معلّم، لأطفال اليوم.</p>
+    </div>
+  </section>
+
+  <section class="section" id="features-ar" style="background: white;">
+    <div class="container">
+      <h2 class="section-title">✨ كلّ المزايا</h2>
+      <p class="section-subtitle">أكثر من ١٥ وضع تعلّم فريد، مصمّمة لإبقاء الطفل متحمّساً.</p>
+
+      <h3 style="margin: 30px 0 16px; color: var(--purple); font-size: 18px;">🎓 التعلّم</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">🔢</div><div class="feature-title">٨ وحدات رياضيّة</div><div class="feature-desc">جمع، طرح، ضرب، قسمة، كسور، هندسة، قياس، أعداد</div></div>
+        <div class="feature-card green"><div class="feature-icon">⚡</div><div class="feature-title">حساب ذهنيّ</div><div class="feature-desc">تحدّيات بمؤقّت مع أفضل النتائج</div></div>
+        <div class="feature-card orange"><div class="feature-icon">✖️</div><div class="feature-title">جداول تفاعليّة</div><div class="feature-desc">من ٢ إلى ١٠ بوسائل بصريّة</div></div>
+        <div class="feature-card purple"><div class="feature-icon">📐</div><div class="feature-title">١٦ قاعدة حساب</div><div class="feature-desc">حيل وأمثلة بـ ٤ لغات</div></div>
+        <div class="feature-card pink"><div class="feature-icon">📖</div><div class="feature-title">٤٨ مسألة لفظيّة</div><div class="feature-desc">مسائل قصصيّة متكيّفة مع المستوى</div></div>
+        <div class="feature-card yellow"><div class="feature-icon">✍️</div><div class="feature-title">كتابة باليد</div><div class="feature-desc">ارسم الأرقام بإصبعك</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">🎮 الألعاب والمتعدّد</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">⚔️</div><div class="feature-title">مبارزة رياضيّة</div><div class="feature-desc">لاعبان على نفس الجهاز بشاشة مقسّمة</div></div>
+        <div class="feature-card green"><div class="feature-icon">🤝</div><div class="feature-title">ماثو التعاوني</div><div class="feature-desc">٥ لاعبين عبر الإنترنت بهدف مشترك لحظيّ</div></div>
+        <div class="feature-card purple"><div class="feature-icon">🥽</div><div class="feature-title">صيد الكنوز AR</div><div class="feature-desc">صناديق متحرّكة بالواقع المعزّز</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">🤖 الذكاء الاصطناعيّ</h3>
+      <div class="feature-grid">
+        <div class="feature-card pink"><div class="feature-icon">📸</div><div class="feature-title">صوّر وتعلّم</div><div class="feature-desc">صوّر تمريناً، Gemini يَشرحه في ٣ خطوات (دون كشف الإجابة)</div></div>
+        <div class="feature-card orange"><div class="feature-icon">🧠</div><div class="feature-title">التشخيص التعليميّ</div><div class="feature-desc">يَكشف ٥ مفاهيم خاطئة شائعة ويُطلق مهمّة إنقاذ</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">👨‍👧 مركز الوالدَين</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">📊</div><div class="feature-title">رؤى أسبوعيّة</div><div class="feature-desc">ملخّص تقدّم تلقائيّ</div></div>
+        <div class="feature-card green"><div class="feature-icon">🤝</div><div class="feature-title">عقود الرياضيّات</div><div class="feature-desc">أهداف ٧ أيّام مع مكافأة + إشعار نظام</div></div>
+        <div class="feature-card yellow"><div class="feature-icon">📇</div><div class="feature-title">بطاقات تعليميّة</div><div class="feature-desc">١٠ بطاقات ذات وجهَين برموز QR للطباعة</div></div>
+        <div class="feature-card purple"><div class="feature-icon">🎲</div><div class="feature-title">لوحة الثعابين والرياضيّات</div><div class="feature-desc">A4 قابلة للطباعة</div></div>
+        <div class="feature-card orange"><div class="feature-icon">🏆</div><div class="feature-title">شهادات</div><div class="feature-desc">شهادات إنجاز PDF مصمَّمة</div></div>
+        <div class="feature-card pink"><div class="feature-icon">📄</div><div class="feature-title">تقارير مفصّلة</div><div class="feature-desc">PDF تقدّم أسبوعيّ</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section screenshots">
+    <div class="container">
+      <h2 class="section-title">📱 نظرة بصريّة</h2>
+      <p class="section-subtitle">واجهة مصمّمة للأطفال: ملوّنة، واضحة، ممتعة.</p>
+      <div class="shots-grid">
+        <div class="shot"><img src="docs/screenshots/home.png" alt="الرئيسيّة"/><div class="shot-label">🏠 الرئيسيّة</div></div>
+        <div class="shot"><img src="docs/screenshots/exercise.png" alt="تمرين"/><div class="shot-label">✏️ تمارين</div></div>
+        <div class="shot"><img src="docs/screenshots/duel.png" alt="مبارزة"/><div class="shot-label">⚔️ المبارزة</div></div>
+        <div class="shot"><img src="docs/screenshots/ar_hunt.png" alt="AR"/><div class="shot-label">🥽 صيد الكنوز</div></div>
+        <div class="shot"><img src="docs/screenshots/coop.png" alt="تعاون"/><div class="shot-label">🤝 التعاون</div></div>
+        <div class="shot"><img src="docs/screenshots/snap.png" alt="Snap"/><div class="shot-label">📸 صوّر وتعلّم</div></div>
+        <div class="shot"><img src="docs/screenshots/parent.png" alt="الوالدان"/><div class="shot-label">👨‍👧 الوالدان</div></div>
+        <div class="shot"><img src="docs/screenshots/rescue.png" alt="إنقاذ"/><div class="shot-label">🧠 المهمّة</div></div>
+        <div class="shot"><img src="docs/screenshots/badges.png" alt="شارات"/><div class="shot-label">🏅 الشارات</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section lang-showcase">
+    <div class="container">
+      <h2 class="section-title">🌍 ٤ لغات، RTL حقيقيّ</h2>
+      <p class="section-subtitle">كلّ شاشة، كلّ PDF، كلّ ردّ ذكاء اصطناعيّ مُترجَم. العربيّة تستخدم اتّجاهيّة RTL حقيقيّة عبر ٣٠ شاشة.</p>
+      <div class="lang-grid">
+        <div class="lang-card"><img src="docs/screenshots/lang_fr.png" alt="Français"/><div class="lang-card-label">🇫🇷 Français</div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_en.png" alt="English"/><div class="lang-card-label">🇬🇧 English</div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_ar.png" alt="العربية"/><div class="lang-card-label">🇲🇦 العربية<small>RTL كامل</small></div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_es.png" alt="Español"/><div class="lang-card-label">🇪🇸 Español</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stats">
+    <div class="container">
+      <h2 class="section-title" style="color: white;">📊 بالأرقام</h2>
+      <p class="section-subtitle" style="color: rgba(255,255,255,0.8);">مشروع طموح ومُتقَن.</p>
+      <div class="stats-grid">
+        <div><div class="stat-num">٣٠</div><div class="stat-label">شاشة</div></div>
+        <div><div class="stat-num">٢٠</div><div class="stat-label">خدمة</div></div>
+        <div><div class="stat-num">٤</div><div class="stat-label">لغات</div></div>
+        <div><div class="stat-num">١٤</div><div class="stat-label">شارة</div></div>
+        <div><div class="stat-num">٢٨</div><div class="stat-label">أفاتار</div></div>
+        <div><div class="stat-num">١٦</div><div class="stat-label">قاعدة</div></div>
+        <div><div class="stat-num">٤٨</div><div class="stat-label">مسألة</div></div>
+        <div><div class="stat-num">∞</div><div class="stat-label">تمرين</div></div>
+      </div>
+    </div>
+  </section>
+
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     🇪🇸 SPANISH SECTION
+     ════════════════════════════════════════════════════════════ -->
+<section class="lang-section" data-lang="es">
+
+  <div class="hero">
+    <div class="hero-content">
+      <span class="logo-emoji">🧮</span>
+      <h1 class="brand">Matho</h1>
+      <p class="tagline">Aprendizaje matemático que engancha a los niños — de CP a CM2, en 4 idiomas.</p>
+      <div class="hero-badges">
+        <span class="badge">📱 Android</span>
+        <span class="badge">🌍 4 idiomas</span>
+        <span class="badge">🎓 6 – 11 años</span>
+        <span class="badge">🆓 Gratis + Premium</span>
+      </div>
+      <div class="cta-row">
+        <a href="#features-es" class="cta">🚀 Descubre funciones</a>
+        <a href="#contact" class="cta cta-secondary">📧 Contacto</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">🎯 ¿Qué es Matho?</h2>
+      <p class="section-subtitle">Una aplicación educativa Flutter que enseña matemáticas a niños de primaria mediante juegos, realidad aumentada, tutor IA y un motor de inteligencia adaptativa. Creada por un maestro, para los niños de hoy.</p>
+    </div>
+  </section>
+
+  <section class="section" id="features-es" style="background: white;">
+    <div class="container">
+      <h2 class="section-title">✨ Todas las funciones</h2>
+      <p class="section-subtitle">Más de 15 modos únicos de aprendizaje, diseñados para que un niño nunca se aburra.</p>
+
+      <h3 style="margin: 30px 0 16px; color: var(--purple); font-size: 18px;">🎓 Aprendizaje</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">🔢</div><div class="feature-title">8 módulos</div><div class="feature-desc">+ − × ÷, fracciones, geometría, medidas, números</div></div>
+        <div class="feature-card green"><div class="feature-icon">⚡</div><div class="feature-title">Cálculo mental</div><div class="feature-desc">Desafíos cronometrados con ranking</div></div>
+        <div class="feature-card orange"><div class="feature-icon">✖️</div><div class="feature-title">Tablas interactivas</div><div class="feature-desc">De 2 a 10 con ayudas visuales</div></div>
+        <div class="feature-card purple"><div class="feature-icon">📐</div><div class="feature-title">16 reglas</div><div class="feature-desc">Trucos y ejemplos, ×4 idiomas</div></div>
+        <div class="feature-card pink"><div class="feature-icon">📖</div><div class="feature-title">48 problemas</div><div class="feature-desc">Adaptados al nivel</div></div>
+        <div class="feature-card yellow"><div class="feature-icon">✍️</div><div class="feature-title">Escritura a mano</div><div class="feature-desc">Dibuja los números con el dedo</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">🎮 Juegos y multijugador</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">⚔️</div><div class="feature-title">Duelo</div><div class="feature-desc">2 jugadores en pantalla dividida</div></div>
+        <div class="feature-card green"><div class="feature-icon">🤝</div><div class="feature-title">Matho Coop</div><div class="feature-desc">5 jugadores en línea, meta compartida</div></div>
+        <div class="feature-card purple"><div class="feature-icon">🥽</div><div class="feature-title">Caza al tesoro AR</div><div class="feature-desc">Cofres animados en realidad aumentada</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">🤖 Inteligencia artificial</h3>
+      <div class="feature-grid">
+        <div class="feature-card pink"><div class="feature-icon">📸</div><div class="feature-title">Snap & Learn</div><div class="feature-desc">Foto + Gemini explica en 3 pasos (sin dar la respuesta)</div></div>
+        <div class="feature-card orange"><div class="feature-icon">🧠</div><div class="feature-title">Diagnóstico pedagógico</div><div class="feature-desc">Detecta 5 errores típicos, activa Misión de Rescate</div></div>
+      </div>
+
+      <h3 style="margin: 40px 0 16px; color: var(--purple); font-size: 18px;">👨‍👧 Centro de Padres</h3>
+      <div class="feature-grid">
+        <div class="feature-card blue"><div class="feature-icon">📊</div><div class="feature-title">Insights semanales</div><div class="feature-desc">Resumen automático de progreso</div></div>
+        <div class="feature-card green"><div class="feature-icon">🤝</div><div class="feature-title">Contratos Math</div><div class="feature-desc">Metas de 7 días con recompensa</div></div>
+        <div class="feature-card yellow"><div class="feature-icon">📇</div><div class="feature-title">Flashcards PDF</div><div class="feature-desc">10 tarjetas doble cara con QR</div></div>
+        <div class="feature-card purple"><div class="feature-icon">🎲</div><div class="feature-title">Tablero S&M</div><div class="feature-desc">Juego de tablero A4 imprimible</div></div>
+        <div class="feature-card orange"><div class="feature-icon">🏆</div><div class="feature-title">Certificados</div><div class="feature-desc">PDFs de logro estilizados</div></div>
+        <div class="feature-card pink"><div class="feature-icon">📄</div><div class="feature-title">Informes detallados</div><div class="feature-desc">PDF semanal de progreso</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section screenshots">
+    <div class="container">
+      <h2 class="section-title">📱 Vista previa</h2>
+      <p class="section-subtitle">Una interfaz diseñada para niños: colorida, legible, divertida.</p>
+      <div class="shots-grid">
+        <div class="shot"><img src="docs/screenshots/home.png" alt="Inicio"/><div class="shot-label">🏠 Inicio</div></div>
+        <div class="shot"><img src="docs/screenshots/exercise.png" alt="Ejercicio"/><div class="shot-label">✏️ Ejercicio</div></div>
+        <div class="shot"><img src="docs/screenshots/duel.png" alt="Duelo"/><div class="shot-label">⚔️ Duelo</div></div>
+        <div class="shot"><img src="docs/screenshots/ar_hunt.png" alt="AR"/><div class="shot-label">🥽 Caza AR</div></div>
+        <div class="shot"><img src="docs/screenshots/coop.png" alt="Coop"/><div class="shot-label">🤝 Coop</div></div>
+        <div class="shot"><img src="docs/screenshots/snap.png" alt="Snap"/><div class="shot-label">📸 Snap & Learn</div></div>
+        <div class="shot"><img src="docs/screenshots/parent.png" alt="Padres"/><div class="shot-label">👨‍👧 Padres</div></div>
+        <div class="shot"><img src="docs/screenshots/rescue.png" alt="Rescue"/><div class="shot-label">🧠 Misión</div></div>
+        <div class="shot"><img src="docs/screenshots/badges.png" alt="Insignias"/><div class="shot-label">🏅 Insignias</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section lang-showcase">
+    <div class="container">
+      <h2 class="section-title">🌍 4 idiomas, RTL real</h2>
+      <p class="section-subtitle">Cada pantalla, PDF y respuesta IA está traducida. El árabe usa RTL auténtico en las 30 pantallas.</p>
+      <div class="lang-grid">
+        <div class="lang-card"><img src="docs/screenshots/lang_fr.png" alt="Français"/><div class="lang-card-label">🇫🇷 Français</div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_en.png" alt="English"/><div class="lang-card-label">🇬🇧 English</div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_ar.png" alt="العربية"/><div class="lang-card-label">🇲🇦 العربية<small>RTL completo</small></div></div>
+        <div class="lang-card"><img src="docs/screenshots/lang_es.png" alt="Español"/><div class="lang-card-label">🇪🇸 Español</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stats">
+    <div class="container">
+      <h2 class="section-title" style="color: white;">📊 En cifras</h2>
+      <p class="section-subtitle" style="color: rgba(255,255,255,0.8);">Un proyecto ambicioso y pulido.</p>
+      <div class="stats-grid">
+        <div><div class="stat-num">30</div><div class="stat-label">Pantallas</div></div>
+        <div><div class="stat-num">20</div><div class="stat-label">Servicios</div></div>
+        <div><div class="stat-num">4</div><div class="stat-label">Idiomas</div></div>
+        <div><div class="stat-num">14</div><div class="stat-label">Insignias</div></div>
+        <div><div class="stat-num">28</div><div class="stat-label">Avatares</div></div>
+        <div><div class="stat-num">16</div><div class="stat-label">Reglas</div></div>
+        <div><div class="stat-num">48</div><div class="stat-label">Problemas</div></div>
+        <div><div class="stat-num">∞</div><div class="stat-label">Ejercicios</div></div>
+      </div>
+    </div>
+  </section>
+
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     FOOTER (shared, no translation needed for contact)
+     ════════════════════════════════════════════════════════════ -->
+<footer class="footer" id="contact">
+  <div class="footer-brand">🧮 Matho</div>
+  <p class="footer-tagline">Educational apps for children · Applications éducatives pour enfants</p>
+  <div class="footer-links">
+    <a href="mailto:vs.media.ste@gmail.com">📧 vs.media.ste@gmail.com</a>
+    <a href="#" id="play-store-link">📱 Google Play</a>
+  </div>
+  <div class="footer-copy">
+    © 2026 <strong>VS MEDIA</strong> · Prof. <strong>Ayyoub EL HAJJI</strong> · All rights reserved.
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════════════════════
+     JAVASCRIPT — Language switcher
+     ════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  const buttons = document.querySelectorAll('.lang-btn');
+  const sections = document.querySelectorAll('.lang-section');
+  const html = document.documentElement;
+
+  function showLanguage(lang) {
+    sections.forEach(s => {
+      s.classList.toggle('active', s.dataset.lang === lang);
+    });
+    buttons.forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+    html.lang = lang;
+    html.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+    // Persiste le choix
+    try { localStorage.setItem('matho-landing-lang', lang); } catch (_) {}
+    // Scroll vers le haut
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  buttons.forEach(b => {
+    b.addEventListener('click', () => showLanguage(b.dataset.lang));
+  });
+
+  // Auto-detect : préférence sauvegardée OU langue du navigateur
+  let preferred = null;
+  try { preferred = localStorage.getItem('matho-landing-lang'); } catch (_) {}
+  if (!preferred) {
+    const nav = (navigator.language || 'fr').slice(0, 2);
+    if (['fr', 'ar', 'en', 'es'].includes(nav)) preferred = nav;
+  }
+  if (preferred && preferred !== 'fr') showLanguage(preferred);
+})();
+</script>
+
+</body>
+</html>
